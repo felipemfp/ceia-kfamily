@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.sql.bak
+/ceia.sql
+test-results/
+playwright-report/
