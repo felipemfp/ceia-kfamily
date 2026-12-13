@@ -1,5 +1,5 @@
 export const PARTS = [
-  ['entrada', 'Entrada'], ['primeiro', 'Primeiro prato'], ['segundo', 'Segundo prato'],
+  ['entrada', 'Entrada'], ['primeiro', 'Prato principal'], ['segundo', 'Acompanhamentos'],
   ['sobremesa', 'Sobremesa'], ['bebidas', 'Bebidas'],
 ];
 
