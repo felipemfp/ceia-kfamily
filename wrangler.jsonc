@@ -1,0 +1,31 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ceia-kfamily",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ceia",
+			"database_id": "b7bb4127-3fec-4500-b8bd-a66495adcab8",
+			"migrations_dir": "migrations"
+		}
+	],
+	"routes": [
+		{
+			"pattern": "ceia.felipemfp.dev",
+			"custom_domain": true
+		}
+	],
+	"observability": {
+		"enabled": true
+	}
+}
