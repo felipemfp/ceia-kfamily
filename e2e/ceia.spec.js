@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const PARTS = ['entrada', 'primeiro', 'segundo', 'sobremesa', 'bebidas'];
-const LABELS = ['Entrada', 'Primeiro prato', 'Segundo prato', 'Sobremesa', 'Bebidas'];
+const LABELS = ['Entrada', 'Prato principal', 'Acompanhamentos', 'Sobremesa', 'Bebidas'];
 
 async function makePoll(request) {
   const res = await request.post('/api/polls', { data: {
@@ -76,15 +76,15 @@ test('voltar do celular e recarregar não perdem as escolhas', async ({ page, re
   await start(page, 'Ana');
   await choose(page, 'Entrada A');
   await page.getByRole('button', { name: 'Próxima parte' }).click();
-  await heading(page, 'Primeiro prato');
-  await choose(page, 'Primeiro prato B');
+  await heading(page, 'Prato principal');
+  await choose(page, 'Prato principal B');
   await page.goBack();
   await heading(page, 'Entrada');
   await expect(page.locator('.pick', { hasText: 'Entrada A' }).getByRole('checkbox')).toBeChecked();
   await page.goForward();
   await page.reload();
-  await heading(page, 'Primeiro prato');
-  await expect(page.locator('.pick', { hasText: 'Primeiro prato B' }).getByRole('checkbox')).toBeChecked();
+  await heading(page, 'Prato principal');
+  await expect(page.locator('.pick', { hasText: 'Prato principal B' }).getByRole('checkbox')).toBeChecked();
   await page.getByRole('button', { name: 'Voltar' }).click();
   await heading(page, 'Entrada');
 });
@@ -104,16 +104,16 @@ test('salvar uma receita preserva a outra que está sendo escrita, mesmo recarre
   await poll.close();
   await page.goto(poll.adminUrl('receitas'));
   const editor = (name) => page.locator('details.card', { has: page.locator('summary', { hasText: name }) });
-  for (const name of ['Entrada A', 'Primeiro prato A']) {
+  for (const name of ['Entrada A', 'Prato principal A']) {
     await editor(name).locator('summary').click();
     await editor(name).getByLabel('Ingredientes').fill(`1 kg de ${name}`);
     await editor(name).getByLabel('quantas porções').fill('4');
   }
   await editor('Entrada A').getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Entrada A: salvo')).toBeVisible();
-  await expect(editor('Primeiro prato A').getByLabel('Ingredientes')).toHaveValue('1 kg de Primeiro prato A');
+  await expect(editor('Prato principal A').getByLabel('Ingredientes')).toHaveValue('1 kg de Prato principal A');
   await page.reload();
-  await expect(editor('Primeiro prato A').getByLabel('Ingredientes')).toHaveValue('1 kg de Primeiro prato A');
+  await expect(editor('Prato principal A').getByLabel('Ingredientes')).toHaveValue('1 kg de Prato principal A');
 });
 
 test('página antiga de organizador não apaga receita salva em outro aparelho', async ({ page, request }) => {
@@ -310,6 +310,6 @@ test('escolha antiga do cardápio não esconde a que foi salva em outro aparelho
   await page.locator('label.check', { hasText: 'Entrada B' }).getByRole('checkbox').check();
   await request.put(`/api/polls/${poll.code}/menu`, { headers: poll.admin, data: { dishes: [poll.dishes[2].id] } });
   await page.reload();
-  await expect(page.locator('label.check', { hasText: 'Primeiro prato A' }).getByRole('checkbox')).toBeChecked();
+  await expect(page.locator('label.check', { hasText: 'Prato principal A' }).getByRole('checkbox')).toBeChecked();
   await expect(page.locator('label.check', { hasText: 'Entrada B' }).getByRole('checkbox')).not.toBeChecked();
 });

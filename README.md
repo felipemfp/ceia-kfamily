@@ -5,7 +5,7 @@ Site para a família votar nos pratos da ceia de Natal. No fim, saem o cardápio
 ## Como funciona
 
 1. Alguém cria a votação com os nomes dos pratos e manda o link (ou o código) para a família.
-2. Cada pessoa vota em cinco telas: Entrada, Primeiro prato, Segundo prato, Sobremesa e Bebidas.
+2. Cada pessoa vota em cinco telas: Entrada, Prato principal, Acompanhamentos, Sobremesa e Bebidas.
 3. Enquanto a votação está aberta, a barra mostra só quantos já votaram.
 4. Quando encerra (na hora marcada ou pelo organizador), aparecem as barras por prato e o cardápio. Empate na última vaga é decidido por quem organiza.
 5. O organizador escreve as receitas dos vencedores, e o site monta a lista de compras e o cronograma.

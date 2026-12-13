@@ -6,7 +6,7 @@ Como poderíamos deixar até 10 pessoas da família escolherem o cardápio da ce
 **Sucesso:** todos votam sem pedir ajuda, e a lista de compras fica pronta até 20/12/2026.
 
 ## Direção escolhida
-Quem organiza cria a votação só com os nomes dos pratos (foto e frase são opcionais) e manda um link no WhatsApp. Cada pessoa diz seu nome e vota em cinco telas: Entrada, Primeiro prato, Segundo prato, Sobremesa e Bebidas. Pode marcar todos os pratos que comeria e avisar "não posso comer".
+Quem organiza cria a votação só com os nomes dos pratos (foto e frase são opcionais) e manda um link no WhatsApp. Cada pessoa diz seu nome e vota em cinco telas: Entrada, Prato principal, Acompanhamentos, Sobremesa e Bebidas. Pode marcar todos os pratos que comeria e avisar "não posso comer".
 
 Durante a votação, a barra mostra só quantos já votaram. Ao encerrar, aparecem as barras por prato, e os N mais votados de cada parte formam o cardápio. Só então o criador cola as receitas, apenas dos vencedores. O site soma os ingredientes, ajusta ao número de pessoas e monta o cronograma de preparo.
 
