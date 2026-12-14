@@ -58,7 +58,7 @@ function home() {
     },
   }, 'Tenho um código');
   show('Início',
-    h('h1', {}, 'O que vai ter na ceia?'),
+    h('h1', { class: 'center' }, 'O que vai ter na ceia?'),
     h('div', { class: 'home' },
       h('a', { class: 'btn primary wide', href: '/criar' }, 'Criar nova votação'),
       open, form),

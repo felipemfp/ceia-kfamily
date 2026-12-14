@@ -26,6 +26,7 @@ a { color: var(--red-dark); }
 button.link { border: 0; padding: .4rem 0; text-decoration: underline; color: var(--red-dark); min-height: 2.75rem; }
 button:disabled { opacity: .55; cursor: progress; }
 .wide { width: 100%; }
+.center { text-align: center; }
 .row { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
 .row.end { justify-content: space-between; margin-top: 1.5rem; }
 .stack > * + * { margin-top: 1rem; }
