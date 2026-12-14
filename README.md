@@ -1,4 +1,4 @@
-# Ceia em família
+# O que vai ter na ceia?
 
 Site para a família votar nos pratos da ceia de Natal. No fim, saem o cardápio, as receitas, a lista de compras e o cronograma de preparo. O porquê das escolhas está em [docs/ideas/votacao-ceia.md](docs/ideas/votacao-ceia.md).
 

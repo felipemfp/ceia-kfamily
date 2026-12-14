@@ -2,10 +2,11 @@ import { PARTS, api, busy, day, device, h, localDate, localMinute, moment, newTo
 import { sameName } from './names.js';
 
 const root = document.getElementById('app');
+const SITE = 'O que vai ter na ceia?';
 let stopRefresh = () => {};
 
 function show(title, ...nodes) {
-  document.title = `${title} · Ceia em família`;
+  document.title = title === 'Início' ? SITE : `${title} · ${SITE}`;
   root.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
 }
 function go(path, replace = false) {
@@ -58,7 +59,8 @@ function home() {
     },
   }, 'Tenho um código');
   show('Início',
-    h('h1', { class: 'center' }, 'O que vai ter na ceia?'),
+    h('h1', { class: 'sr' }, SITE),
+    h('img', { class: 'hero', src: '/ceia.webp', alt: '', width: 1300, height: 1095 }),
     h('div', { class: 'home' },
       h('a', { class: 'btn primary wide', href: '/criar' }, 'Criar nova votação'),
       open, form),
