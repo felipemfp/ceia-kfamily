@@ -163,15 +163,27 @@ test('a receita é editada dentro dela mesma, sem repetir o nome do prato', asyn
   const empty = page.locator('article', { has: page.getByRole('heading', { name: 'Prato principal A' }) });
   await expect(page.locator('details')).toHaveCount(2);
   await expect(page.locator('article details')).toHaveCount(2); // nenhum cartão solto fora da receita
-  await expect(ready.locator('summary > :not(.sr)')).toHaveText('Editar receita');
-  await expect(empty.locator('summary > :not(.sr)')).toHaveText('Escrever receita');
+  for (const card of [ready, empty]) {
+    await expect(card.locator('summary > :not(.sr)')).toHaveText('editar');
+    // Discreto, no canto superior direito, sem cobrir o nome.
+    const [c, e, n] = [await card.boundingBox(), await card.locator('summary').boundingBox(), await card.getByRole('heading').boundingBox()];
+    expect(e.y - c.y).toBeLessThan(20);
+    expect(c.x + c.width - e.x - e.width).toBeLessThan(20);
+    expect(n.x + n.width).toBeLessThanOrEqual(e.x);
+    expect(await card.locator('summary').evaluate((s) => getComputedStyle(s).borderTopWidth)).toBe('0px');
+  }
 
   const text = ready.locator('.pre', { hasText: '1 kg de peru' });
   await expect(text).toBeVisible();
   await ready.locator('summary').click();
   await expect(text).toBeHidden(); // o texto vira o formulário, sem aparecer duas vezes
   await ready.getByLabel('Ingredientes').fill('2 kg de peru');
-  await ready.locator('summary').click();
+  await expect(ready.locator('summary')).toBeHidden();
+  const close = ready.getByRole('button', { name: 'Fechar edição' });
+  const y = async (el) => (await el.boundingBox()).y;
+  expect(await y(close)).toBeGreaterThan(await y(ready.getByRole('button', { name: 'Salvar' }))); // é o último do formulário
+  await close.click();
+  await expect(ready.locator('summary')).toBeFocused();
   await expect(text).toBeVisible();
   await ready.locator('summary').click();
   await expect(ready.getByLabel('Ingredientes')).toHaveValue('2 kg de peru');
@@ -203,9 +215,12 @@ test('editar uma receita longa mostra o começo do formulário', async ({ page, 
   await page.goto(poll.adminUrl('receitas'));
   await page.locator('summary').waitFor();
   await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'none'; }); // navegadores que não compensam a rolagem
+  await page.evaluate(() => scrollTo(0, 250));
   await page.locator('summary').click();
-  await expect(page.locator('summary')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('heading', { name: 'Entrada A' })).toBeInViewport({ ratio: 1 });
   await expect(page.getByLabel('Nome')).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Fechar edição' }).click();
+  await expect(page.getByRole('heading', { name: 'Entrada A' })).toBeInViewport({ ratio: 1 });
 });
 
 test('página antiga de organizador não apaga receita salva em outro aparelho', async ({ page, request }) => {

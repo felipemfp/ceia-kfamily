@@ -514,17 +514,18 @@ function dishEditor(poll, d, withRecipe) {
   });
   const file = h('input', { type: 'file', accept: 'image/*', onchange: () => { if (file.files[0]) photosToSend.set(d.id, file.files[0]); else photosToSend.delete(d.id); } });
   const waiting = photosToSend.get(d.id);
-  const b = h('button', { class: 'primary' }, 'Salvar');
+  const b = h('button', { class: withRecipe ? 'primary wide' : 'primary' }, 'Salvar');
   const open = Object.keys(draft).length > 0 || !!waiting;
-  const action = h('span');
-  const label = (on) => { action.textContent = on ? 'Fechar edição' : d.ingredients ? 'Editar receita' : 'Escrever receita'; };
-  label(open);
-  return h('details', { class: withRecipe ? 'edit' : 'card', open, ontoggle: (e) => label(e.currentTarget.open) },
-    h('summary', { onclick: (e) => { // ao abrir, o texto acima some: mantém o botão à vista
-      const s = e.currentTarget;
-      requestAnimationFrame(() => { if (s.getBoundingClientRect().top < 0) s.scrollIntoView(); });
-    } }, withRecipe ? [action, h('span', { class: 'sr' }, `: ${d.name}`)] : d.name),
-    h('form', { class: 'stack', oninput: keep, onchange: keep, onsubmit: (e) => {
+  // Na receita, texto e formulário trocam de lugar: volta ao começo do cartão e leva o foco junto.
+  const settle = (target) => {
+    target.focus({ preventScroll: true });
+    const card = box.closest('article');
+    if (card.getBoundingClientRect().top < 0) card.scrollIntoView();
+  };
+  const summary = h('summary', withRecipe ? { onclick: () => requestAnimationFrame(() => settle(box.querySelector('form'))) } : {},
+    withRecipe ? [h('span', {}, 'editar'), h('span', { class: 'sr' }, ` ${d.name}`)] : d.name);
+  const box = h('details', { class: withRecipe ? 'edit' : 'card', open }, summary,
+    h('form', { class: 'stack', tabIndex: -1, oninput: keep, onchange: keep, onsubmit: (e) => {
       e.preventDefault();
       const form = e.currentTarget;
       form.inert = true; // o que fosse digitado durante o envio se perderia
@@ -547,7 +548,9 @@ function dishEditor(poll, d, withRecipe) {
       field('Ingredientes', f.ingredients, '(um por linha, pode colar)'), field('Modo de preparo', f.steps),
       field('Começar quando?', f.prepDays), field('O que fazer antes do dia', f.prepNote, '(opcional)'),
     ],
-    field('Foto', file, waiting ? `(escolhida: ${waiting.name})` : '(opcional)'), error, b));
+    field('Foto', file, waiting ? `(escolhida: ${waiting.name})` : '(opcional)'), error,
+    withRecipe ? h('div', { class: 'stack' }, b, h('button', { class: 'wide', type: 'button', onclick: () => { box.open = false; settle(summary); } }, 'Fechar edição')) : b));
+  return box;
 }
 
 function recipes(poll) {
