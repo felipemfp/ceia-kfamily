@@ -515,7 +515,15 @@ function dishEditor(poll, d, withRecipe) {
   const file = h('input', { type: 'file', accept: 'image/*', onchange: () => { if (file.files[0]) photosToSend.set(d.id, file.files[0]); else photosToSend.delete(d.id); } });
   const waiting = photosToSend.get(d.id);
   const b = h('button', { class: 'primary' }, 'Salvar');
-  return h('details', { class: 'card', open: Object.keys(draft).length > 0 || !!waiting }, h('summary', {}, d.name, withRecipe && h('span', { class: 'small muted' }, d.ingredients ? 'editar' : 'falta a receita')),
+  const open = Object.keys(draft).length > 0 || !!waiting;
+  const action = h('span');
+  const label = (on) => { action.textContent = on ? 'Fechar edição' : d.ingredients ? 'Editar receita' : 'Escrever receita'; };
+  label(open);
+  return h('details', { class: withRecipe ? 'edit' : 'card', open, ontoggle: (e) => label(e.currentTarget.open) },
+    h('summary', { onclick: (e) => { // ao abrir, o texto acima some: mantém o botão à vista
+      const s = e.currentTarget;
+      requestAnimationFrame(() => { if (s.getBoundingClientRect().top < 0) s.scrollIntoView(); });
+    } }, withRecipe ? [action, h('span', { class: 'sr' }, `: ${d.name}`)] : d.name),
     h('form', { class: 'stack', oninput: keep, onchange: keep, onsubmit: (e) => {
       e.preventDefault();
       const form = e.currentTarget;
@@ -550,12 +558,13 @@ function recipes(poll) {
     poll.isAdmin && missing > 0 && h('p', { class: 'notice' }, `${missing === 1 ? 'Falta 1 receita' : `Faltam ${missing} receitas`}. A lista de compras só soma o que estiver aqui.`),
     PARTS.map(([p, label]) => {
       const own = menu.filter((d) => d.part === p);
-      return own.length > 0 && [h('h2', {}, label), h('div', { class: 'stack' }, own.map((d) => [
-        h('article', { class: 'card stack' }, h('div', { class: 'row' }, photo(d), h('h3', {}, d.name)),
+      return own.length > 0 && [h('h2', {}, label), h('div', { class: 'stack' }, own.map((d) => h('article', { class: 'card stack recipe' },
+        h('div', { class: 'row' }, photo(d), h('h3', {}, d.name)),
+        h('div', { class: 'stack read' },
           d.description && h('p', { class: 'muted' }, d.description),
           d.ingredients ? [h('p', { class: 'label' }, `Ingredientes${d.servings ? ` (rende ${d.servings} porções)` : ''}`), h('p', { class: 'pre' }, d.ingredients)] : h('p', { class: 'muted' }, 'Receita ainda não escrita.'),
           d.steps && [h('p', { class: 'label' }, 'Modo de preparo'), h('p', { class: 'pre' }, d.steps)]),
-        poll.isAdmin && dishEditor(poll, d, true)]))];
+        poll.isAdmin && dishEditor(poll, d, true))))];
     }));
 }
 

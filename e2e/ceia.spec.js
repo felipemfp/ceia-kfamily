@@ -139,7 +139,7 @@ test('salvar uma receita preserva a outra que está sendo escrita, mesmo recarre
   await poll.vote('Ana', [poll.dishes[0].id, poll.dishes[2].id]);
   await poll.close();
   await page.goto(poll.adminUrl('receitas'));
-  const editor = (name) => page.locator('details.card', { has: page.locator('summary', { hasText: name }) });
+  const editor = (name) => page.locator('article', { has: page.getByRole('heading', { name, exact: true }) });
   for (const name of ['Entrada A', 'Prato principal A']) {
     await editor(name).locator('summary').click();
     await editor(name).getByLabel('Ingredientes').fill(`1 kg de ${name}`);
@@ -150,6 +150,62 @@ test('salvar uma receita preserva a outra que está sendo escrita, mesmo recarre
   await expect(editor('Prato principal A').getByLabel('Ingredientes')).toHaveValue('1 kg de Prato principal A');
   await page.reload();
   await expect(editor('Prato principal A').getByLabel('Ingredientes')).toHaveValue('1 kg de Prato principal A');
+});
+
+test('a receita é editada dentro dela mesma, sem repetir o nome do prato', async ({ page, request }) => {
+  const poll = await makePoll(request);
+  const [a, , b] = poll.dishes;
+  await poll.vote('Ana', [a.id, b.id]);
+  await poll.close();
+  await request.patch(`/api/polls/${poll.code}/dishes/${a.id}`, { headers: poll.admin, data: { ingredients: '1 kg de peru', servings: 4 } });
+  await page.goto(poll.adminUrl('receitas'));
+  const ready = page.locator('article', { has: page.getByRole('heading', { name: 'Entrada A' }) });
+  const empty = page.locator('article', { has: page.getByRole('heading', { name: 'Prato principal A' }) });
+  await expect(page.locator('details')).toHaveCount(2);
+  await expect(page.locator('article details')).toHaveCount(2); // nenhum cartão solto fora da receita
+  await expect(ready.locator('summary > :not(.sr)')).toHaveText('Editar receita');
+  await expect(empty.locator('summary > :not(.sr)')).toHaveText('Escrever receita');
+
+  const text = ready.locator('.pre', { hasText: '1 kg de peru' });
+  await expect(text).toBeVisible();
+  await ready.locator('summary').click();
+  await expect(text).toBeHidden(); // o texto vira o formulário, sem aparecer duas vezes
+  await ready.getByLabel('Ingredientes').fill('2 kg de peru');
+  await ready.locator('summary').click();
+  await expect(text).toBeVisible();
+  await ready.locator('summary').click();
+  await expect(ready.getByLabel('Ingredientes')).toHaveValue('2 kg de peru');
+  await ready.getByRole('button', { name: 'Salvar' }).click();
+  await expect(ready.locator('.pre', { hasText: '2 kg de peru' })).toBeVisible();
+  await expect(ready.getByLabel('Ingredientes')).toBeHidden();
+
+  // Impresso, sai a receita, mesmo com a edição aberta.
+  await ready.locator('summary').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(ready.locator('.pre', { hasText: '2 kg de peru' })).toBeVisible();
+  await expect(ready.locator('details')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  // Quem não organiza só lê.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.locator('article')).toHaveCount(2);
+  await expect(page.locator('details')).toHaveCount(0);
+});
+
+test('editar uma receita longa mostra o começo do formulário', async ({ page, request }) => {
+  const poll = await makePoll(request);
+  const [a] = poll.dishes;
+  await poll.vote('Ana', [a.id]);
+  await poll.close();
+  await request.patch(`/api/polls/${poll.code}/dishes/${a.id}`, { headers: poll.admin, data: { ingredients: '1 kg de peru', servings: 4, steps: 'Mexa.\n'.repeat(80) } });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto(poll.adminUrl('receitas'));
+  await page.locator('summary').waitFor();
+  await page.evaluate(() => { document.documentElement.style.overflowAnchor = 'none'; }); // navegadores que não compensam a rolagem
+  await page.locator('summary').click();
+  await expect(page.locator('summary')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel('Nome')).toBeInViewport({ ratio: 1 });
 });
 
 test('página antiga de organizador não apaga receita salva em outro aparelho', async ({ page, request }) => {

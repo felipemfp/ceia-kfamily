@@ -77,7 +77,9 @@ progress::-moz-progress-bar { background: var(--muted); border-radius: 1rem; }
 details.card summary { font-weight: 800; cursor: pointer; min-height: 2.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; } details.card[open] summary { margin-bottom: .8rem; }
 #toast { position: fixed; inset: auto 1rem 1rem; margin: auto; max-width: 26rem; background: var(--ink); color: #fff; padding: .9rem 1.1rem; border-radius: .8rem; opacity: 0; transform: translateY(1rem); transition: .2s; pointer-events: none; } #toast.on { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media print { .top, .tabs, button, .btn { display: none !important; } }
+@media screen { .recipe:has(.edit[open]) .read { display: none; } }
+.edit summary { scroll-margin-top: 1rem; position: relative; list-style: none; font-weight: 600; min-height: 3rem; padding: .6rem 1.1rem; border: 2px solid var(--pine); border-radius: .7rem; color: var(--pine); cursor: pointer; display: flex; align-items: center; justify-content: center; } .edit summary::-webkit-details-marker { display: none; } .edit[open] summary { margin-bottom: 1rem; }
+@media print { .top, .tabs, .edit, button, .btn { display: none !important; } }
 main:focus-visible { outline: none; box-shadow: none; }
 .notice + form { margin-top: 1.5rem; }
 .check small.warn { color: #754b00; font-weight: 600; }
