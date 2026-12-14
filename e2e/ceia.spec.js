@@ -44,9 +44,33 @@ test('cria pela tela inicial e entra pelo código', async ({ page }) => {
   await heading(page, 'Votação criada');
   const code = await page.locator('p.code').textContent();
   await page.goto('/');
-  await page.getByLabel('Tenho um código').fill(code.toLowerCase());
+  await page.getByRole('button', { name: 'Tenho um código' }).click();
+  await page.getByLabel('Código da votação').fill(code.toLowerCase());
   await page.getByRole('button', { name: 'Entrar na votação' }).click();
   await expect(page.getByLabel('Qual é o seu nome?')).toBeVisible();
+});
+
+test('na tela inicial, o campo do código só aparece ao tocar em "Tenho um código"', async ({ page }) => {
+  await page.goto('/');
+  await heading(page, 'O que vai ter na ceia?');
+  await expect(page.getByText('A família decide')).toHaveCount(0);
+  await expect(page.getByText('Cada um vota nos pratos')).toHaveCount(0);
+  const create = page.getByRole('link', { name: 'Criar nova votação' });
+  const open = page.getByRole('button', { name: 'Tenho um código' });
+  const look = (el) => el.evaluate((n) => { const c = getComputedStyle(n); return [c.backgroundColor, c.color, c.fontSize, c.fontWeight, n.offsetWidth, n.offsetHeight]; });
+  expect(await look(open)).toEqual(await look(create));
+
+  const input = page.getByLabel('Código da votação');
+  await expect(input).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Entrar na votação' })).toBeHidden();
+  await open.click();
+  await expect(input).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Entrar na votação' })).toBeVisible();
+  await input.fill('ABC234');
+  await open.click();
+  await expect(input).toBeHidden();
+  await open.click();
+  await expect(input).toHaveValue('ABC234');
 });
 
 test('duas pessoas votam no mesmo celular e cada uma muda o próprio voto', async ({ page, request }) => {
@@ -266,7 +290,8 @@ test('votação encerrada no meio do voto leva ao resultado', async ({ page, req
 test('aceita o link colado no campo do código', async ({ page, request, baseURL }) => {
   const poll = await makePoll(request);
   await page.goto('/');
-  await page.getByLabel('Tenho um código').fill(`Vote nos pratos: ${baseURL}${poll.url}`);
+  await page.getByRole('button', { name: 'Tenho um código' }).click();
+  await page.getByLabel('Código da votação').fill(`Vote nos pratos: ${baseURL}${poll.url}`);
   await page.getByRole('button', { name: 'Entrar na votação' }).click();
   await expect(page.getByLabel('Qual é o seu nome?')).toBeVisible();
 });
