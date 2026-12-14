@@ -40,21 +40,28 @@ function home() {
   const input = h('input', { class: 'code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, required: true });
   const button = h('button', { class: 'wide' }, 'Entrar na votação');
   const saved = Object.entries(device().polls).reverse();
+  const form = h('form', {
+    class: 'card stack', id: 'entrar', hidden: true, onsubmit: (e) => {
+      e.preventDefault();
+      busy(button, error, async () => {
+        const { code, org } = readCode(input.value);
+        await api('GET', `/polls/${encodeURIComponent(code)}`, { code });
+        go(org ? `/v/${code}/acompanhar${org}` : `/v/${code}`);
+      });
+    },
+  }, field('Código da votação', input), error, button);
+  const open = h('button', {
+    class: 'primary wide', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'entrar', onclick: () => {
+      form.hidden = !form.hidden;
+      open.setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) input.focus();
+    },
+  }, 'Tenho um código');
   show('Início',
-    h('h1', {}, 'O que vai ter na ceia? A família decide.'),
-    h('p', {}, 'Cada um vota nos pratos que quer comer. No fim, saem o cardápio, as receitas e a lista de compras.'),
+    h('h1', {}, 'O que vai ter na ceia?'),
     h('div', { class: 'home' },
       h('a', { class: 'btn primary wide', href: '/criar' }, 'Criar nova votação'),
-      h('form', {
-        class: 'card stack', onsubmit: (e) => {
-          e.preventDefault();
-          busy(button, error, async () => {
-            const { code, org } = readCode(input.value);
-            await api('GET', `/polls/${encodeURIComponent(code)}`, { code });
-            go(org ? `/v/${code}/acompanhar${org}` : `/v/${code}`);
-          });
-        },
-      }, field('Tenho um código', input), error, button)),
+      open, form),
     saved.length > 0 && [
       h('h2', {}, 'Suas votações'),
       h('ul', { class: 'list' }, saved.map(([code, p]) => h('li', {}, h('a', { href: `/v/${code}/acompanhar` }, p.title ?? code), p.admin && h('span', { class: 'tag' }, 'você organiza')))),
