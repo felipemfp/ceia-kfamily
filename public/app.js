@@ -514,9 +514,18 @@ function dishEditor(poll, d, withRecipe) {
   });
   const file = h('input', { type: 'file', accept: 'image/*', onchange: () => { if (file.files[0]) photosToSend.set(d.id, file.files[0]); else photosToSend.delete(d.id); } });
   const waiting = photosToSend.get(d.id);
-  const b = h('button', { class: 'primary' }, 'Salvar');
-  return h('details', { class: 'card', open: Object.keys(draft).length > 0 || !!waiting }, h('summary', {}, d.name, withRecipe && h('span', { class: 'small muted' }, d.ingredients ? 'editar' : 'falta a receita')),
-    h('form', { class: 'stack', oninput: keep, onchange: keep, onsubmit: (e) => {
+  const b = h('button', { class: withRecipe ? 'primary wide' : 'primary' }, 'Salvar');
+  const open = Object.keys(draft).length > 0 || !!waiting;
+  // Na receita, texto e formulário trocam de lugar: volta ao começo do cartão e leva o foco junto.
+  const settle = (target) => {
+    target.focus({ preventScroll: true });
+    const card = box.closest('article');
+    if (card.getBoundingClientRect().top < 0) card.scrollIntoView();
+  };
+  const summary = h('summary', withRecipe ? { onclick: () => requestAnimationFrame(() => settle(box.querySelector('form'))) } : {},
+    withRecipe ? [h('span', {}, 'editar'), h('span', { class: 'sr' }, ` ${d.name}`)] : d.name);
+  const box = h('details', { class: withRecipe ? 'edit' : 'card', open }, summary,
+    h('form', { class: 'stack', tabIndex: -1, oninput: keep, onchange: keep, onsubmit: (e) => {
       e.preventDefault();
       const form = e.currentTarget;
       form.inert = true; // o que fosse digitado durante o envio se perderia
@@ -539,7 +548,9 @@ function dishEditor(poll, d, withRecipe) {
       field('Ingredientes', f.ingredients, '(um por linha, pode colar)'), field('Modo de preparo', f.steps),
       field('Começar quando?', f.prepDays), field('O que fazer antes do dia', f.prepNote, '(opcional)'),
     ],
-    field('Foto', file, waiting ? `(escolhida: ${waiting.name})` : '(opcional)'), error, b));
+    field('Foto', file, waiting ? `(escolhida: ${waiting.name})` : '(opcional)'), error,
+    withRecipe ? h('div', { class: 'stack' }, b, h('button', { class: 'wide', type: 'button', onclick: () => { box.open = false; settle(summary); } }, 'Fechar edição')) : b));
+  return box;
 }
 
 function recipes(poll) {
@@ -550,12 +561,13 @@ function recipes(poll) {
     poll.isAdmin && missing > 0 && h('p', { class: 'notice' }, `${missing === 1 ? 'Falta 1 receita' : `Faltam ${missing} receitas`}. A lista de compras só soma o que estiver aqui.`),
     PARTS.map(([p, label]) => {
       const own = menu.filter((d) => d.part === p);
-      return own.length > 0 && [h('h2', {}, label), h('div', { class: 'stack' }, own.map((d) => [
-        h('article', { class: 'card stack' }, h('div', { class: 'row' }, photo(d), h('h3', {}, d.name)),
+      return own.length > 0 && [h('h2', {}, label), h('div', { class: 'stack' }, own.map((d) => h('article', { class: 'card stack recipe' },
+        h('div', { class: 'row' }, photo(d), h('h3', {}, d.name)),
+        h('div', { class: 'stack read' },
           d.description && h('p', { class: 'muted' }, d.description),
           d.ingredients ? [h('p', { class: 'label' }, `Ingredientes${d.servings ? ` (rende ${d.servings} porções)` : ''}`), h('p', { class: 'pre' }, d.ingredients)] : h('p', { class: 'muted' }, 'Receita ainda não escrita.'),
           d.steps && [h('p', { class: 'label' }, 'Modo de preparo'), h('p', { class: 'pre' }, d.steps)]),
-        poll.isAdmin && dishEditor(poll, d, true)]))];
+        poll.isAdmin && dishEditor(poll, d, true))))];
     }));
 }
 
