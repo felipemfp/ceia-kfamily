@@ -52,7 +52,9 @@ test('cria pela tela inicial e entra pelo código', async ({ page }) => {
 
 test('na tela inicial, o campo do código só aparece ao tocar em "Tenho um código"', async ({ page }) => {
   await page.goto('/');
-  await heading(page, 'O que vai ter na ceia?');
+  await expect(page.locator('header.top')).toHaveText('O que vai ter na ceia?');
+  await expect(page).toHaveTitle('O que vai ter na ceia?');
+  expect((await page.getByRole('heading', { level: 1 }).boundingBox()).height).toBeLessThan(2); // só para leitor de tela: a faixa já mostra
   await expect(page.getByText('A família decide')).toHaveCount(0);
   await expect(page.getByText('Cada um vota nos pratos')).toHaveCount(0);
   const create = page.getByRole('link', { name: 'Criar nova votação' });
@@ -71,6 +73,16 @@ test('na tela inicial, o campo do código só aparece ao tocar em "Tenho um cód
   await expect(input).toBeHidden();
   await open.click();
   await expect(input).toHaveValue('ABC234');
+});
+
+test('a ilustração da tela inicial carrega e fica centralizada', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/');
+  const art = page.locator('img.hero');
+  await expect.poll(() => art.evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  const box = await art.boundingBox();
+  expect(Math.abs(box.x + box.width / 2 - 195)).toBeLessThan(1);
+  await expect(page.getByRole('button', { name: 'Tenho um código' })).toBeInViewport({ ratio: 1 });
 });
 
 test('duas pessoas votam no mesmo celular e cada uma muda o próprio voto', async ({ page, request }) => {
